@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { apiGet } from '@/lib/api';
+import { apiGet } from '@/lib/server-api';
 import type { Genre, Paginated, Song } from '@/types/music';
 
 function formatDuration(totalSeconds: number) {
