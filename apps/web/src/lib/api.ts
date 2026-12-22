@@ -45,7 +45,9 @@ export async function api<T>(
 ): Promise<T> {
   const token = useAuthStore.getState().accessToken;
   const headers = new Headers(options.headers);
-  if (options.body && !headers.has('Content-Type')) {
+  const isForm = options.body instanceof FormData;
+  //Form data de trinh duyet tu dat content Type kem boundary Tuyet doi khong the tu dat
+  if (options.body && !isForm && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
   if (token) headers.set('Authorization', `Bearer ${token}`);

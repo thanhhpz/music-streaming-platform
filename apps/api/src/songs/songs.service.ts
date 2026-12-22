@@ -94,7 +94,7 @@ export class SongsService {
 
     async create(dto: CreateSongDto, files: SongFiles) {
         const audio = files.audio?.[0];
-        const cover = files.audio?.[0];
+        const cover = files.cover?.[0];
         if (!audio) throw new BadRequestException('Thieu file audio');
 
         // 1 kiem tra moi thu re tien truoc

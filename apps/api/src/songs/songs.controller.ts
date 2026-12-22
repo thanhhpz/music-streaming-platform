@@ -1,15 +1,23 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UploadedFiles, UseInterceptors } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+  UploadedFiles,
+  UseInterceptors,
+} from '@nestjs/common';
+import { FileFieldsInterceptor } from '@nestjs/platform-express';
+import { AdminOnly } from '../common/decorators/admin-only.decorator';
+import { MAX_AUDIO_BYTES } from '../upload/upload.constants';
 import { SongsService } from './songs.service';
 import { SongQueryDto } from './dto/song-query.dto';
-import { AdminOnly } from '../common/decorators/admin-only.decorator';
 import { CreateSongDto } from './dto/create-song.dto';
 import { UpdateSongDto } from './dto/update-song.dto';
-import { FileFieldsInterceptor } from '@nestjs/platform-express';
-import { MAX_AUDIO_BYTES } from '../upload/upload.constants';
 
-
-// Hai trường file: audio và cover, mỗi trường tối đa 1 file.
-// limits.fileSize: quá lớn thì multer chặn và trả 413 ngay, không nạp vào RAM.
 const songFiles = FileFieldsInterceptor(
   [
     { name: 'audio', maxCount: 1 },
@@ -17,16 +25,17 @@ const songFiles = FileFieldsInterceptor(
   ],
   { limits: { fileSize: MAX_AUDIO_BYTES } },
 );
+
 @Controller('songs')
 export class SongsController {
   constructor(private songs: SongsService) {}
 
-  @Get() // GET /api/v1/songs
+  @Get()
   findAll(@Query() query: SongQueryDto) {
     return this.songs.findAll(query);
   }
 
-  @Get(':id') // GET /api/v1/songs/abc123
+  @Get(':id')
   findOne(@Param('id') id: string) {
     return this.songs.findOne(id);
   }
@@ -41,7 +50,6 @@ export class SongsController {
   ) {
     return this.songs.create(dto, files);
   }
-
 
   @Patch(':id')
   @AdminOnly()
@@ -60,5 +68,4 @@ export class SongsController {
   remove(@Param('id') id: string) {
     return this.songs.remove(id);
   }
-
 }
