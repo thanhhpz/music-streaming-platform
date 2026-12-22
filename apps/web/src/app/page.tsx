@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { apiGet } from '@/lib/server-api';
 import { formatDuration } from '@/lib/format';
 import type { Genre, Paginated, Song } from '@/types/music';
+import { SongList } from '@/components/song-list';
 
 type SearchParams = Promise<{ genre?: string }>;
 
@@ -54,26 +55,7 @@ async function SongsSection({ searchParams }: { searchParams: SearchParams }) {
 
       <p className="mb-4 text-sm text-neutral-400">{songs.meta.total} bài hát</p>
 
-      <ul className="space-y-3">
-        {songs.data.map((song) => (
-          <li key={song.id} className="rounded-lg bg-neutral-900 p-4">
-            <div className="flex items-baseline justify-between gap-4">
-              <div>
-                <p className="font-semibold">{song.title}</p>
-                <p className="text-sm text-neutral-400">
-                  {song.artist.name}
-                  {song.album && ` · ${song.album.title}`}
-                </p>
-              </div>
-              <span className="text-sm text-neutral-500">
-                {formatDuration(song.duration)}
-              </span>
-            </div>
-            {/* Tạm dùng thẻ audio mặc định; */}
-            <audio controls preload="none" src={song.audioUrl} className="mt-3 w-full" />
-          </li>
-        ))}
-      </ul>
+      <SongList songs={songs.data} />
     </>
   );
 }

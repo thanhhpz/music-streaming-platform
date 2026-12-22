@@ -4,6 +4,7 @@ import "./globals.css";
 import { AuthProvider } from "@/components/auth-provider";
 import { Navbar } from '@/components/navbar';
 import { Providers } from "@/components/providers";
+import { Player } from "@/components/player/player";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -30,7 +31,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Providers>
           <AuthProvider>
           <Navbar />
-          {children}
+          {/* pb-24: chừa chỗ để thanh player cố định không che nội dung */}
+          <div className="pb-24">{children}</div>
+          <Player />
         </AuthProvider>
         </Providers>
         
