@@ -1,6 +1,7 @@
 import { Song } from "@/types/music";
 import { persist } from 'zustand/middleware';
 import { create } from 'zustand';
+import { arrayMove } from "@dnd-kit/sortable";
 
 export type RepeatMode = 'off' | 'all' | 'one';
 
@@ -18,6 +19,21 @@ function shuffledOrder(n: number, first: number){
     return [first, ...rest];
 }
 
+// bang sao cua bang moi phan tu o 'from' duoc chuyen toi vi tri 'to'
+function arrayMode<T>(arr: T[], from: number, to: number) : T[]{
+  const copy = arr.slice();
+  const [item] = copy.splice(from, 1);
+  copy.splice(to, 0, item);
+  return copy;
+}
+
+// sau khi chuyen phan tu tu 'from' sang 'to', phan tu dang o chi so 'p' dich den dau?
+function shiftIndex(p: number, from: number, to: number){
+  if (p === from) return to;
+  if (from < p && to >= p) return p-1;
+  if (from > p && to <= p) return p+1;
+  return p;
+}
 interface PlayerState {
     // Hang doi
     queue: Song[]; // thu tu goc, ko doi
@@ -41,10 +57,16 @@ interface PlayerState {
     next: () => void;
     prev: () => void;
     seek: (t: number) => void;
+    seekBy: (delta: number) => void;
     toggleShuffle: () => void;
     cycleRepeat: () => void;
     setVolume: (v: number) => void;
     toggleMute: () => void;
+    //Quan ly hang doi (cac vi tri tinh theo THU TU PHAT)
+    playAt: (playIndex: number) => void;
+    moveInQueue: (from: number, to: number) => void;
+    removeFromQueue: (playIndex: number) => void;
+    addToQueue: (song: Song, where: 'next' | 'end') => void;
     // Player (động cơ) báo về store
     setTime: (t: number) => void;
     setDuration: (d: number) => void;
@@ -139,7 +161,7 @@ export const usePlayerStore = create<PlayerState>()(
       prev: () => {
         const { queue, pos, currentTime } = get();
         if (!queue.length) return;
-        // Đã nghe quá 3 giây hoặc đang ở bài đầu: tua về đầu bài hiện tại
+        // Da nghe qua 3s hoac dang o bai dau: tua ve dau bai hien tai
         if (currentTime > 3 || pos === 0) {
           set({ seekTarget: 0, currentTime: 0 });
           return;
@@ -148,6 +170,14 @@ export const usePlayerStore = create<PlayerState>()(
       },
 
       seek: (t) => set({ seekTarget: t, currentTime: t }),
+
+      //Tua tuong doi (phim tat, Media Session) luon keo trong [0, duration]
+      seekBy: (delta) => {
+        const {queue, currentTime, duration} = get();
+        if (!queue.length) return;
+        const t = clamp(currentTime + delta, 0, duration > 0 ? duration: Infinity);
+        set({seekTarget: t, currentTime: t});
+      },
 
       toggleShuffle: () => {
         const s = get();
@@ -170,6 +200,74 @@ export const usePlayerStore = create<PlayerState>()(
         set({ volume, muted: volume === 0 });
       },
       toggleMute: () => set({ muted: !get().muted }),
+
+      // Bam vao mot bai trong hang doi
+      playAt: (playIndex) => {
+        const s = get();
+        if (playIndex < 0 || playIndex >= s.order.length) return;
+        if (playIndex == s.pos){
+          set({isPlaying:  ! s.isPlaying}); // bai dang phat: bam de dung/phat tiep
+          return;
+        }
+         set({pos: playIndex, isPlaying: true, currentTime: 0, duration: 0, seekTarget: null});
+      },
+
+      //Keo tha: doi cho thu tu phat, bai dan phat khong bi gian doan
+      moveInQueue: (from, to) => {
+        const s = get();
+        const n = s.queue.length;
+        if (from === to || from < 0 || to < 0 || from >= n || to >= n) return;
+        const pos = shiftIndex(s.pos, from, to);
+        if (s.shuffle) {
+          // Đang xáo: chỉ đổi thứ tự phát, giữ nguyên danh sách gốc
+          set({ order: arrayMove(s.order, from, to), pos });
+        } else {
+          // Không xáo: order luôn là [0..n-1] nên đổi thẳng danh sách gốc
+          set({ queue: arrayMove(s.queue, from, to), order: range(n), pos });
+        }
+      },
+
+      // removeFromQueue. 
+      // vd queue = [A,B,C,D] 
+      // ko xao (order = [0,1,2,3]), 
+      // xoa phan tu o vi tri 1 (B, qIdx = 1): queue = [A,C,D]; 
+      // order sau khi bo vi tri 1 là [0,2,3], 
+      // don cac so > 1 thi thanh [0,1,2] van dong nhat khi don lai
+      // Khi dang xao cung cong thuc do cho ket qua dung voi moi hoan vi cua no
+      removeFromQueue: (playIndex) => {
+        const s = get();
+        if (playIndex === s.pos) return; // không cho xóa bài đang phát
+        if (playIndex < 0 || playIndex >= s.order.length) return;
+        const qIdx = s.order[playIndex]; // chỉ số của bài đó trong queue
+        const queue = s.queue.filter((_, i) => i !== qIdx);
+        // Bỏ vị trí đó khỏi order, rồi dồn lại các chỉ số lớn hơn qIdx
+        const order = s.order
+          .filter((_, i) => i !== playIndex)
+          .map((v) => (v > qIdx ? v - 1 : v));
+        set({ queue, order, pos: playIndex < s.pos ? s.pos - 1 : s.pos });
+      },
+
+      addToQueue: (song, where) => {
+        const s = get();
+        if (s.queue.length === 0) {
+          get().playQueue([song], 0); // chưa có gì đang phát: phát luôn
+          return;
+        }
+        if (s.queue.some((q) => q.id === song.id)) return; // không trùng bài
+        const n = s.queue.length;
+        const insertAt = where === 'next' ? s.pos + 1 : n; // vị trí trong thứ tự phát
+        if (s.shuffle) {
+          set({
+            queue: [...s.queue, song],
+            order: [...s.order.slice(0, insertAt), n, ...s.order.slice(insertAt)],
+          });
+        } else {
+          set({
+            queue: [...s.queue.slice(0, insertAt), song, ...s.queue.slice(insertAt)],
+            order: range(n + 1),
+          });
+        }
+      },
 
       setTime: (t) => set({ currentTime: t }),
       setDuration: (d) => set({ duration: d }),

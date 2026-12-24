@@ -38,3 +38,14 @@ export interface Paginated<T> {
   data: T[];
   meta: { page: number; limit: number; total: number };
 }
+
+//bai hat khi api tra kem album/nghe si cha (thieu cac truong quan he)
+export interface AlbumDetail extends Album {
+  artist: { id: string; name: string };
+  songs: Omit<Song, 'artist' | 'album' | 'genres'>[];
+}
+
+export interface ArtistDetail extends Artist {
+  albums: Album[];
+  songs: Omit<Song, 'artist' | 'genres'>[];
+}

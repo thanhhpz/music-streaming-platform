@@ -1,9 +1,40 @@
 'use client';
 
-import { Pause, Play } from 'lucide-react';
+import Link from 'next/link';
+import { ListEnd, ListStart, Pause, Play } from 'lucide-react';
 import { selectCurrentSong, usePlayerStore } from '@/stores/player';
 import { formatDuration } from '@/lib/format';
 import type { Song } from '@/types/music';
+
+function QueueButtons({ song }: { song: Song }) {
+  // Selector trả về boolean: ổn định, chỉ vẽ lại khi trạng thái "đã có trong hàng đợi" đổi
+  const inQueue = usePlayerStore((s) => s.queue.some((q) => q.id === song.id));
+  const addToQueue = usePlayerStore((s) => s.addToQueue);
+  const cls = 'text-neutral-400 hover:text-white disabled:cursor-not-allowed disabled:opacity-30';
+
+  return (
+    <div className="flex items-center gap-3">
+      <button
+        onClick={() => addToQueue(song, 'next')}
+        disabled={inQueue}
+        title={inQueue ? 'Đã có trong hàng đợi' : 'Phát tiếp theo'}
+        aria-label={`Phát tiếp theo: ${song.title}`}
+        className={cls}
+      >
+        <ListStart size={18} />
+      </button>
+      <button
+        onClick={() => addToQueue(song, 'end')}
+        disabled={inQueue}
+        title={inQueue ? 'Đã có trong hàng đợi' : 'Thêm vào cuối hàng đợi'}
+        aria-label={`Thêm vào cuối hàng đợi: ${song.title}`}
+        className={cls}
+      >
+        <ListEnd size={18} />
+      </button>
+    </div>
+  );
+}
 
 export function SongList({ songs }: { songs: Song[] }) {
   const current = usePlayerStore(selectCurrentSong);
@@ -13,8 +44,8 @@ export function SongList({ songs }: { songs: Song[] }) {
 
   function onPlay(index: number) {
     const song = songs[index];
-    if (current?.id === song.id) togglePlay(); // bài đang phát: bấm để dừng/phát tiếp
-    else playQueue(songs, index); // bài khác: đặt cả danh sách làm hàng đợi, bắt đầu từ bài này
+    if (current?.id === song.id) togglePlay();
+    else playQueue(songs, index);
   }
 
   return (
@@ -27,14 +58,13 @@ export function SongList({ songs }: { songs: Song[] }) {
         Phát tất cả
       </button>
 
+      {songs.length === 0 && <p className="text-neutral-500">Chưa có bài hát nào.</p>}
+
       <ul className="space-y-2">
         {songs.map((song, index) => {
           const active = current?.id === song.id;
           return (
-            <li
-              key={song.id}
-              className="flex items-center gap-3 rounded-lg bg-neutral-900 p-3"
-            >
+            <li key={song.id} className="flex items-center gap-3 rounded-lg bg-neutral-900 p-3">
               <button
                 onClick={() => onPlay(index)}
                 aria-label={active && isPlaying ? `Tạm dừng ${song.title}` : `Phát ${song.title}`}
@@ -55,12 +85,24 @@ export function SongList({ songs }: { songs: Song[] }) {
                   {song.title}
                 </p>
                 <p className="truncate text-sm text-neutral-400">
-                  {song.artist.name}
-                  {song.album && ` · ${song.album.title}`}
+                  <Link href={`/artists/${song.artist.id}`} className="hover:underline">
+                    {song.artist.name}
+                  </Link>
+                  {song.album && (
+                    <>
+                      {' · '}
+                      <Link href={`/albums/${song.album.id}`} className="hover:underline">
+                        {song.album.title}
+                      </Link>
+                    </>
+                  )}
                 </p>
               </div>
 
-              <span className="text-sm text-neutral-500">{formatDuration(song.duration)}</span>
+              <QueueButtons song={song} />
+              <span className="w-10 text-right text-sm text-neutral-500">
+                {formatDuration(song.duration)}
+              </span>
             </li>
           );
         })}
