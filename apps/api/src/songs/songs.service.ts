@@ -5,42 +5,43 @@ import { SongQueryDto } from "./dto/song-query.dto";
 import { UploadService } from "../upload/upload.service";
 import { CreateSongDto } from "./dto/create-song.dto";
 import { UpdateSongDto } from "./dto/update-song.dto";
+import { songInclude, toDto } from "./song.mapper";
 
 // moi bai hat tra ve nghe si, album, the loai
-const songInclude = {
-    artist: {
-        select: {
-            id: true,
-            name: true
-        }
-    },
-    album: {
-        select: {
-            id: true,
-            title: true,
-            coverUrl: true
-        }
-    },
-    genres: {
-        select: {
-            genre: {
-                select: {
-                    id: true,
-                    name: true,
-                    slug: true
-                }
-            }
-        }
-    },
-} satisfies Prisma.SongInclude;
+// const songInclude = {
+//     artist: {
+//         select: {
+//             id: true,
+//             name: true
+//         }
+//     },
+//     album: {
+//         select: {
+//             id: true,
+//             title: true,
+//             coverUrl: true
+//         }
+//     },
+//     genres: {
+//         select: {
+//             genre: {
+//                 select: {
+//                     id: true,
+//                     name: true,
+//                     slug: true
+//                 }
+//             }
+//         }
+//     },
+// } satisfies Prisma.SongInclude;
 
-type SongWithRelations = Prisma.SongGetPayload<{ include: typeof songInclude }>;
+// type SongWithRelations = Prisma.SongGetPayload<{ include: typeof songInclude }>;
 
 // genres: [{ genre: {...} }] thành genres: [{...}] cho client de 
-const toDto = ({ genres, ...song }: SongWithRelations) => ({
-    ...song,
-    genres: genres.map((g) => g.genre),
-});
+// const toDto = ({ genres, ...song }: SongWithRelations) => ({
+//     ...song,
+//     genres: genres.map((g) => g.genre),
+// });
 
 type SongFiles = {
     audio?: Express.Multer.File[];

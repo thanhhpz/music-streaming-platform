@@ -9,6 +9,9 @@ import { ArtistsModule } from './artists/artists.module';
 import { AlbumsModule } from './albums/albums.module';
 import { GenresModule } from './genres/genres.module';
 import { AuthModule } from './auth/auth.module';
+import { LikesModule } from './likes/likes.module';
+import { HistoryModule } from './history/history.module';
+import { PlaylistsModule } from './playlists/playlists.module';
 
 @Module({
   imports: [
@@ -18,7 +21,10 @@ import { AuthModule } from './auth/auth.module';
     SongsModule,
     ArtistsModule,
     AlbumsModule,
-    GenresModule
+    GenresModule,
+    LikesModule,
+    HistoryModule,
+    PlaylistsModule
   ],
   controllers: [AppController, HealthController],
   providers: [AppService],
