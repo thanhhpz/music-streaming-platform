@@ -5,6 +5,7 @@ import { AuthProvider } from "@/components/auth-provider";
 import { Navbar } from '@/components/navbar';
 import { Providers } from "@/components/providers";
 import { Player } from "@/components/player/player";
+import { ToastHost } from "@/components/toast-host";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {/* pb-24: chừa chỗ để thanh player cố định không che nội dung */}
           <div className="pb-24">{children}</div>
           <Player />
+          <ToastHost />
         </AuthProvider>
         </Providers>
         

@@ -49,3 +49,32 @@ export interface ArtistDetail extends Artist {
   albums: Album[];
   songs: Omit<Song, 'artist' | 'genres'>[];
 }
+
+export interface PlaylistSummary {
+  id: string;
+  name: string;
+  description: string | null;
+  isPublic: boolean;
+  userId: string;
+  createdAt: string;
+  updatedAt: string;
+  songCount: number;
+}
+
+export interface PlaylistDetail {
+  id: string;
+  name: string;
+  description: string | null;
+  isPublic: boolean;
+  userId: string;
+  createdAt: string;
+  updatedAt: string;
+  owner: { id: string; username: string };
+  songs: Song[]; // đã theo thứ tự position
+}
+
+export interface HistoryItem {
+  id: string;
+  playedAt: string;
+  song: Song;
+}

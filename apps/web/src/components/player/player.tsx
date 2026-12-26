@@ -8,6 +8,8 @@ import { VolumeControl } from './volume-control';
 import { QueuePanel } from './queue-panel';
 import { useKeyboardShortcuts } from './use-keyboard-shortcuts';
 import { useMediaSession } from './use-media-session';
+import { usePlayTracking } from './use-play-tracking';
+import { LikeButton } from '../like-button';
 
 const iconBtn = 'text-neutral-300 hover:text-white disabled:opacity-40';
 
@@ -37,6 +39,8 @@ export function Player() {
 
   useKeyboardShortcuts();
   useMediaSession(song, isPlaying);
+
+  usePlayTracking();
 
   // 1) Đồng bộ ý định phát/dừng và bài hát vào thẻ audio
   useEffect(() => {
@@ -70,6 +74,7 @@ export function Player() {
     }
   }, [seekTarget]);
 
+  
   return (
     <>
       <audio
@@ -112,6 +117,7 @@ export function Player() {
                 <p className="truncate text-xs text-neutral-400">{song.artist.name}</p>
                 {errorMessage && <p className="text-xs text-red-400">{errorMessage}</p>}
               </div>
+              <LikeButton songId={song.id} size={20} />
             </div>
 
             {/* Giữa: nút điều khiển và thanh tua */}

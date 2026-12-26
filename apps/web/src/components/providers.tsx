@@ -1,7 +1,8 @@
 'use client'
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useAuthStore } from "@/stores/auth";
 
 export function Providers({children}:{children: React.ReactNode}){
     //userState(()=> ...) de chi tao QueryClient mot lan
@@ -17,6 +18,18 @@ export function Providers({children}:{children: React.ReactNode}){
             },
         }),
     );
+
+    useEffect(()=>{
+        return useAuthStore.subscribe((state, prev)=>{
+            const before = prev.user?.id ?? null;
+            const after = state.user?.id ?? null;
+            if (before && before !== after){
+                for(const key of [['likedIds'], ['playlists'], ['library']]){
+                    client.removeQueries({queryKey: key});
+                }
+            }
+        });
+    }, [client]);
 
     return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
