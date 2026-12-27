@@ -78,3 +78,10 @@ export interface HistoryItem {
   playedAt: string;
   song: Song;
 }
+
+export interface SearchResponse {
+  query: string;
+  songs?: Paginated<Song>;
+  artists?: Paginated<Artist>;
+  albums?: Paginated<Album>; // Album đã có trường artist? tùy chọn
+}

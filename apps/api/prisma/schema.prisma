@@ -41,6 +41,9 @@ model Artist {
   createdAt DateTime @default(now())
   albums    Album[]
   songs     Song[]
+  searchVector Unsupported("tsvector")?
+
+  @@index([searchVector], type: Gin)
 }
 
 model Album {
@@ -52,8 +55,10 @@ model Album {
   artistId    String
   artist      Artist    @relation(fields: [artistId], references: [id], onDelete: Cascade)
   songs       Song[]
+  searchVector Unsupported("tsvector")?
 
   @@index([artistId])
+  @@index([searchVector], type: Gin)
 }
 
 model Genre {
@@ -80,10 +85,12 @@ model Song {
   likes         LikedSong[]
   playlistSongs PlaylistSong[]
   history       ListeningHistory[]
+  searchVector Unsupported("tsvector")?
 
   @@index([artistId])
   @@index([albumId])
   @@index([playCount])
+  @@index([searchVector], type: Gin)
 }
 
 model SongGenre {

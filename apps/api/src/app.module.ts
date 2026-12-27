@@ -12,6 +12,7 @@ import { AuthModule } from './auth/auth.module';
 import { LikesModule } from './likes/likes.module';
 import { HistoryModule } from './history/history.module';
 import { PlaylistsModule } from './playlists/playlists.module';
+import { SearchModule } from './search/search.module';
 
 @Module({
   imports: [
@@ -24,7 +25,8 @@ import { PlaylistsModule } from './playlists/playlists.module';
     GenresModule,
     LikesModule,
     HistoryModule,
-    PlaylistsModule
+    PlaylistsModule,
+    SearchModule
   ],
   controllers: [AppController, HealthController],
   providers: [AppService],

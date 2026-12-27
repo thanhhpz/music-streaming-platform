@@ -7,4 +7,5 @@ export const qk = {
     playlistDetail: (id: string, viewer: string) => ['playlists', 'detail', id, viewer] as const,
     libraryLikes: (page: number) => ['library', 'likes', page] as const,
     libraryHistory: (page: number) => ['library', 'history', page] as const,
+    search: (q: string, type: string, page: number) => ['search', q, type, page] as const,
 };

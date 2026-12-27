@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/stores/auth';
 import { logout } from '@/lib/auth';
+import { Search } from 'lucide-react';
 
 export function Navbar() {
   const router = useRouter();
@@ -30,6 +31,9 @@ export function Navbar() {
                 Quản trị
               </Link>
             )}
+            <Link href="/search" className="flex items-center gap-1 hover:text-green-400">
+              <Search size={16} /> Tìm kiếm
+            </Link>
             <Link href="/library" className="hover:text-green-400">
               Thư viện
             </Link>
