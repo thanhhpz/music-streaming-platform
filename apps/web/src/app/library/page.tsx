@@ -10,6 +10,8 @@ import { api } from '@/lib/api';
 import { qk } from '@/lib/query-keys';
 import { toast } from '@/stores/toast';
 import type { HistoryItem, Paginated, PlaylistSummary, Song } from '@/types/music';
+import { SongListSkeleton } from '@/components/ui/skeleton';
+import { EmptyState, QueryStatus } from '@/components/ui/states';
 
 type Tab = 'playlists' | 'likes' | 'history';
 const LIMIT = 20;
@@ -25,8 +27,7 @@ export default function LibraryPage() {
 
   return (
     <RequireAuth>
-      <main className="mx-auto max-w-4xl p-8 text-white">
-        <h1 className="mb-6 text-2xl font-bold">Thư viện</h1>
+      <main id="main" className="mx-auto max-w-4xl px-4 py-6 text-white sm:p-8">        <h1 className="mb-6 text-2xl font-bold">Thư viện</h1>
 
         <div role="tablist" className="mb-6 flex gap-2">
           {TABS.map((t) => (
@@ -35,9 +36,8 @@ export default function LibraryPage() {
               role="tab"
               aria-selected={tab === t.id}
               onClick={() => setTab(t.id)}
-              className={`rounded-full px-4 py-1.5 text-sm ${
-                tab === t.id ? 'bg-green-500 font-semibold text-black' : 'bg-neutral-800 hover:bg-neutral-700'
-              }`}
+              className={`rounded-full px-4 py-1.5 text-sm ${tab === t.id ? 'bg-green-500 font-semibold text-black' : 'bg-neutral-800 hover:bg-neutral-700'
+                }`}
             >
               {t.label}
             </button>
@@ -58,7 +58,7 @@ function PlaylistsTab() {
   const [name, setName] = useState('');
   const [isPublic, setIsPublic] = useState(false);
 
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: qk.playlistsMinePage(page),
     queryFn: () => api<Paginated<PlaylistSummary>>(`/playlists?limit=${LIMIT}&page=${page}`),
     placeholderData: keepPreviousData,
@@ -105,9 +105,16 @@ function PlaylistsTab() {
         </button>
       </form>
 
-      {isLoading && <p className="text-neutral-500">Đang tải...</p>}
-      {error && <p className="text-red-400">{error.message}</p>}
-      {data?.data.length === 0 && <p className="text-neutral-500">Bạn chưa có playlist nào.</p>}
+      {/* {isLoading && <p className="text-neutral-500">Đang tải...</p>}
+      {error && <p className="text-red-400">{error.message}</p>} */}
+      <QueryStatus isLoading={isLoading} error={error} onRetry={() => refetch()} skeleton={<SongListSkeleton rows={4} />} />
+      {/* {data?.data.length === 0 && <p className="text-neutral-500">Bạn chưa có playlist nào.</p>} */}
+      {data?.data.length === 0 && (
+        <EmptyState
+          title="Bạn chưa có playlist nào"
+          hint="Tạo playlist ở ô phía trên."
+        />
+      )}
 
       <ul className="grid gap-3 sm:grid-cols-2">
         {data?.data.map((p) => (
@@ -129,7 +136,7 @@ function PlaylistsTab() {
 
 function LikesTab() {
   const [page, setPage] = useState(1);
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: qk.libraryLikes(page),
     queryFn: () => api<Paginated<Song>>(`/me/likes?limit=${LIMIT}&page=${page}`),
     placeholderData: keepPreviousData,
@@ -137,8 +144,9 @@ function LikesTab() {
 
   return (
     <div>
-      {isLoading && <p className="text-neutral-500">Đang tải...</p>}
-      {error && <p className="text-red-400">{error.message}</p>}
+      {/* {isLoading && <p className="text-neutral-500">Đang tải...</p>}
+      {error && <p className="text-red-400">{error.message}</p>} */}
+      <QueryStatus isLoading={isLoading} error={error} onRetry={() => refetch()} skeleton={<SongListSkeleton rows={4} />} />
       {data && (
         <>
           <p className="mb-4 text-sm text-neutral-400">{data.meta.total} bài hát đã thích</p>
@@ -152,7 +160,7 @@ function LikesTab() {
 
 function HistoryTab() {
   const [page, setPage] = useState(1);
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: qk.libraryHistory(page),
     queryFn: () => api<Paginated<HistoryItem>>(`/me/history?limit=${LIMIT}&page=${page}`),
     placeholderData: keepPreviousData,
@@ -164,8 +172,9 @@ function HistoryTab() {
 
   return (
     <div>
-      {isLoading && <p className="text-neutral-500">Đang tải...</p>}
-      {error && <p className="text-red-400">{error.message}</p>}
+      {/* {isLoading && <p className="text-neutral-500">Đang tải...</p>}
+      {error && <p className="text-red-400">{error.message}</p>} */}
+      <QueryStatus isLoading={isLoading} error={error} onRetry={() => refetch()} skeleton={<SongListSkeleton rows={4} />} />
       {data && (
         <>
           <p className="mb-4 text-sm text-neutral-400">Nghe gần đây (mới nhất trước)</p>

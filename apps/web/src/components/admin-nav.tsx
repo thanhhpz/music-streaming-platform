@@ -11,13 +11,14 @@ const items = [
 
 export function AdminNav() {
   const pathname = usePathname();
+
   return (
-    <nav className="w-40 shrink-0 space-y-1">
+    <nav className="flex shrink-0 gap-1 overflow-x-auto md:block md:w-40 md:space-y-1">
       {items.map((it) => (
         <Link
           key={it.href}
           href={it.href}
-          className={`block rounded px-3 py-2 text-sm ${
+          className={`block whitespace-nowrap rounded px-3 py-2 text-sm ${
             pathname.startsWith(it.href)
               ? 'bg-neutral-800 font-semibold text-green-400'
               : 'text-neutral-300 hover:bg-neutral-900'

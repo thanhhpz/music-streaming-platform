@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { cleanFormData } from '@/lib/form';
 import type { Artist, Paginated } from '@/types/music';
+import { CoverImage } from '@/components/cover-image';
 
 const inputCls =
   'w-full rounded border border-neutral-700 bg-neutral-800 px-3 py-2 outline-none focus:border-green-500';
@@ -75,8 +76,7 @@ export default function AdminArtistsPage() {
           <li key={a.id} className="flex items-center gap-4 rounded-lg bg-neutral-900 p-3">
             {a.imageUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={a.imageUrl} alt="" className="h-12 w-12 rounded-full object-cover" />
-            ) : (
+              <CoverImage src={a.imageUrl} fallback="user" sizes="48px" className="h-12 w-12 shrink-0 rounded-full" />) : (
               <div className="h-12 w-12 rounded-full bg-neutral-800" />
             )}
             <div className="min-w-0 flex-1">

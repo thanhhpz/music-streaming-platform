@@ -1,15 +1,16 @@
 import { Suspense } from 'react';
+import type { Metadata } from 'next';
 import { SearchView } from '@/components/search/search-view';
+import { PageShell } from '@/components/ui/page-shell';
+
+export const metadata: Metadata = { title: 'Tìm kiếm' };
 
 export default function SearchPage() {
   return (
-    <main className="min-h-screen bg-neutral-950 p-8">
-      <div className="mx-auto max-w-4xl">
-        {/* useSearchParams() trong SearchView bắt buộc phải nằm trong Suspense */}
-        <Suspense fallback={<p className="text-neutral-500">Đang tải...</p>}>
-          <SearchView />
-        </Suspense>
-      </div>
-    </main>
+    <PageShell width="max-w-4xl">
+      <Suspense fallback={<p className="text-neutral-500">Đang tải...</p>}>
+        <SearchView />
+      </Suspense>
+    </PageShell>
   );
 }

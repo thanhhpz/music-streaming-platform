@@ -1,27 +1,26 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
-import { apiGet } from '@/lib/server-api';
-import { formatDuration } from '@/lib/format';
-import type { Genre, Paginated, Song } from '@/types/music';
 import { SongList } from '@/components/song-list';
+import { PageShell } from '@/components/ui/page-shell';
+import { SongListSkeleton } from '@/components/ui/skeleton';
+import { apiGet } from '@/lib/server-api';
+import type { Genre, Paginated, Song } from '@/types/music';
 
 type SearchParams = Promise<{ genre?: string }>;
 
-// Component trang: KHÔNG async, KHÔNG await . Phần này  hiện ngay lập tức.
+// Vỏ tĩnh: không async, không await
 export default function Home({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <main className="min-h-screen bg-neutral-950 p-8 text-white">
-      <div className="mx-auto max-w-3xl">
-        <h1 className="mb-4 text-3xl font-bold">Bài hát</h1>
-        <Suspense fallback={<p className="text-neutral-500">Đang tải bài hát...</p>}>
-          <SongsSection searchParams={searchParams} />
-        </Suspense>
-      </div>
-    </main>
+    <PageShell>
+      <h1 className="mb-4 text-2xl font-bold sm:text-3xl">Bài hát</h1>
+      {/* fallback là skeleton đúng hình dạng danh sách nên trang không giật khi dữ liệu về */}
+      <Suspense fallback={<SongListSkeleton />}>
+        <SongsSection searchParams={searchParams} />
+      </Suspense>
+    </PageShell>
   );
 }
 
-// Phần động: đọc searchParams và gọi API.
 async function SongsSection({ searchParams }: { searchParams: SearchParams }) {
   const { genre } = await searchParams;
 
@@ -33,28 +32,23 @@ async function SongsSection({ searchParams }: { searchParams: SearchParams }) {
     apiGet<Genre[]>('/genres'),
   ]);
 
+  const chip = (active: boolean) =>
+    `rounded-full px-4 py-1 text-sm ${active ? 'bg-green-500 text-black' : 'bg-neutral-800 hover:bg-neutral-700'}`;
+
   return (
     <>
-      <div className="mb-6 flex flex-wrap gap-2">
-        <Link
-          href="/"
-          className={`rounded-full px-4 py-1 text-sm ${!genre ? 'bg-green-500 text-black' : 'bg-neutral-800'}`}
-        >
+      <nav aria-label="Lọc theo thể loại" className="mb-6 flex flex-wrap gap-2">
+        <Link href="/" className={chip(!genre)}>
           Tất cả
         </Link>
         {genres.map((g) => (
-          <Link
-            key={g.id}
-            href={`/?genre=${g.slug}`}
-            className={`rounded-full px-4 py-1 text-sm ${genre === g.slug ? 'bg-green-500 text-black' : 'bg-neutral-800'}`}
-          >
+          <Link key={g.id} href={`/?genre=${g.slug}`} className={chip(genre === g.slug)}>
             {g.name}
           </Link>
         ))}
-      </div>
+      </nav>
 
       <p className="mb-4 text-sm text-neutral-400">{songs.meta.total} bài hát</p>
-
       <SongList songs={songs.data} />
     </>
   );

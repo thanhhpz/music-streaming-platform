@@ -1,21 +1,29 @@
 import { Suspense } from 'react';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { apiGetOrNull } from '@/lib/server-api';
+import { AlbumCard } from '@/components/cards';
+import { CoverImage } from '@/components/cover-image';
 import { SongList } from '@/components/song-list';
+import { PageShell } from '@/components/ui/page-shell';
+import { Skeleton, SongListSkeleton } from '@/components/ui/skeleton';
+import { apiGetOrNull } from '@/lib/server-api';
 import type { ArtistDetail, Song } from '@/types/music';
 
 type Params = Promise<{ id: string }>;
 
 export default function ArtistPage({ params }: { params: Params }) {
   return (
-    <main className="min-h-screen bg-neutral-950 p-8 text-white">
-      <div className="mx-auto max-w-3xl">
-        <Suspense fallback={<p className="text-neutral-500">Đang tải nghệ sĩ...</p>}>
-          <ArtistContent params={params} />
-        </Suspense>
-      </div>
-    </main>
+    <PageShell>
+      <Suspense
+        fallback={
+          <>
+            <Skeleton className="mb-8 h-36 w-full" />
+            <SongListSkeleton rows={4} />
+          </>
+        }
+      >
+        <ArtistContent params={params} />
+      </Suspense>
+    </PageShell>
   );
 }
 
@@ -32,16 +40,11 @@ async function ArtistContent({ params }: { params: Params }) {
 
   return (
     <>
-      <div className="mb-8 flex items-center gap-6">
-        {artist.imageUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={artist.imageUrl} alt="" className="h-36 w-36 rounded-full object-cover" />
-        ) : (
-          <div className="h-36 w-36 rounded-full bg-neutral-800" />
-        )}
-        <div>
+      <div className="mb-8 flex flex-col items-center gap-4 text-center sm:flex-row sm:gap-6 sm:text-left">
+        <CoverImage src={artist.imageUrl} fallback="user" sizes="144px" className="h-36 w-36 shrink-0 rounded-full" />
+        <div className="min-w-0">
           <p className="text-sm uppercase text-neutral-400">Nghệ sĩ</p>
-          <h1 className="text-3xl font-bold">{artist.name}</h1>
+          <h1 className="text-2xl font-bold sm:text-3xl">{artist.name}</h1>
           {artist.bio && <p className="mt-2 max-w-xl text-neutral-400">{artist.bio}</p>}
         </div>
       </div>
@@ -55,18 +58,7 @@ async function ArtistContent({ params }: { params: Params }) {
           <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
             {artist.albums.map((a) => (
               <li key={a.id}>
-                <Link href={`/albums/${a.id}`} className="block rounded-lg bg-neutral-900 p-3 hover:bg-neutral-800">
-                  {a.coverUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={a.coverUrl} alt="" className="mb-2 aspect-square w-full rounded object-cover" />
-                  ) : (
-                    <div className="mb-2 aspect-square w-full rounded bg-neutral-800" />
-                  )}
-                  <p className="truncate font-medium">{a.title}</p>
-                  {a.releaseDate && (
-                    <p className="text-sm text-neutral-400">{new Date(a.releaseDate).getFullYear()}</p>
-                  )}
-                </Link>
+                <AlbumCard album={a} />
               </li>
             ))}
           </ul>

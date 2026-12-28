@@ -17,7 +17,7 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { GripVertical, X } from 'lucide-react';
+import { GripVertical, Repeat, Repeat1, Shuffle, X } from 'lucide-react';
 import { usePlayerStore } from '@/stores/player';
 import type { Song } from '@/types/music';
 
@@ -49,9 +49,8 @@ function QueueItem({
     <li
       ref={setNodeRef}
       style={style}
-      className={`flex items-center gap-2 rounded px-2 py-2 ${
-        isDragging ? 'relative z-10 bg-neutral-700 shadow-lg' : 'hover:bg-neutral-800'
-      }`}
+      className={`flex items-center gap-2 rounded px-2 py-2 ${isDragging ? 'relative z-10 bg-neutral-700 shadow-lg' : 'hover:bg-neutral-800'
+        }`}
     >
       {/* Tay nắm: chỉ phần này kích hoạt kéo, touch-none để kéo được trên màn hình cảm ứng */}
       <button
@@ -96,6 +95,10 @@ export function QueuePanel({ onClose }: { onClose: () => void }) {
   const pos = usePlayerStore((s) => s.pos);
   const isPlaying = usePlayerStore((s) => s.isPlaying);
   const moveInQueue = usePlayerStore((s) => s.moveInQueue);
+  const shuffle = usePlayerStore((s) => s.shuffle);
+  const repeat = usePlayerStore((s) => s.repeat);
+  const toggleShuffle = usePlayerStore((s) => s.toggleShuffle);
+  const cycleRepeat = usePlayerStore((s) => s.cycleRepeat);
 
   const items = useMemo(() => order.map((i) => queue[i]), [order, queue]);
   const ids = useMemo(() => items.map((s) => s.id), [items]);
@@ -122,11 +125,35 @@ export function QueuePanel({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="absolute bottom-full right-2 mb-2 w-96 max-w-[calc(100vw-1rem)] rounded-xl border border-neutral-800 bg-neutral-900 p-3 shadow-2xl md:right-4">
-      <div className="mb-2 flex items-center justify-between">
+      {/* <div className="mb-2 flex items-center justify-between">
         <h2 className="text-sm font-semibold">Hàng đợi · {items.length} bài</h2>
         <button onClick={onClose} aria-label="Đóng hàng đợi" className="text-neutral-400 hover:text-white">
           <X size={18} />
         </button>
+      </div> */}
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <h2 className="text-sm font-semibold">Hàng đợi · {items.length} bài</h2>
+        <div className="flex items-center gap-3">
+          {/* Trên điện thoại nút xáo trộn/lặp không có ở thanh player nên đặt ở đây */}
+          <button
+            onClick={toggleShuffle}
+            aria-label="Xáo trộn"
+            aria-pressed={shuffle}
+            className={`md:hidden ${shuffle ? 'text-green-400' : 'text-neutral-400'}`}
+          >
+            <Shuffle size={18} />
+          </button>
+          <button
+            onClick={cycleRepeat}
+            aria-label="Lặp lại"
+            className={`md:hidden ${repeat !== 'off' ? 'text-green-400' : 'text-neutral-400'}`}
+          >
+            {repeat === 'one' ? <Repeat1 size={18} /> : <Repeat size={18} />}
+          </button>
+          <button onClick={onClose} aria-label="Đóng hàng đợi" className="text-neutral-400 hover:text-white">
+            <X size={18} />
+          </button>
+        </div>
       </div>
 
       <div className="max-h-[50vh] overflow-y-auto">

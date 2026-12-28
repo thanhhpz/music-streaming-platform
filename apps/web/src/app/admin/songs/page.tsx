@@ -11,6 +11,7 @@ import {
 import { api } from '@/lib/api';
 import { formatDuration } from '@/lib/format';
 import type { Paginated, Song } from '@/types/music';
+import { CoverImage } from '@/components/cover-image';
 
 const LIMIT = 10;
 
@@ -84,8 +85,7 @@ export default function AdminSongsPage() {
                     <td className="py-2 pr-4">
                       {s.coverUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={s.coverUrl} alt="" className="h-10 w-10 rounded object-cover" />
-                      ) : (
+                        <CoverImage src={s.coverUrl} sizes="40px" className="h-10 w-10 rounded" />) : (
                         <div className="h-10 w-10 rounded bg-neutral-800" />
                       )}
                     </td>

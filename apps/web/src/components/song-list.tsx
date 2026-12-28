@@ -2,11 +2,13 @@
 
 import Link from 'next/link';
 import { ListEnd, ListStart, Pause, Play } from 'lucide-react';
-import { usePlayerStore } from '@/stores/player';
+import { AddToPlaylist } from '@/components/add-to-playlist';
+import { CoverImage } from '@/components/cover-image';
+import { LikeButton } from '@/components/like-button';
+import { EmptyState } from '@/components/ui/states';
 import { useSongPlayback } from '@/hooks/use-song-playback';
 import { formatDuration } from '@/lib/format';
-import { LikeButton } from '@/components/like-button';
-import { AddToPlaylist } from '@/components/add-to-playlist';
+import { usePlayerStore } from '@/stores/player';
 import type { Song } from '@/types/music';
 
 function QueueButtons({ song }: { song: Song }) {
@@ -41,23 +43,24 @@ function QueueButtons({ song }: { song: Song }) {
 export function SongList({ songs }: { songs: Song[] }) {
   const { currentId, isPlaying, playAt, playAll } = useSongPlayback(songs);
 
+  if (songs.length === 0) {
+    return <EmptyState title="Chưa có bài hát nào" />;
+  }
+
   return (
     <div>
       <button
         onClick={playAll}
-        disabled={songs.length === 0}
-        className="mb-4 rounded-full bg-green-500 px-5 py-2 text-sm font-semibold text-black hover:bg-green-400 disabled:opacity-50"
+        className="mb-4 rounded-full bg-green-500 px-5 py-2 text-sm font-semibold text-black hover:bg-green-400"
       >
         Phát tất cả
       </button>
-
-      {songs.length === 0 && <p className="text-neutral-500">Chưa có bài hát nào.</p>}
 
       <ul className="space-y-2">
         {songs.map((song, index) => {
           const active = currentId === song.id;
           return (
-            <li key={song.id} className="flex items-center gap-3 rounded-lg bg-neutral-900 p-3">
+            <li key={song.id} className="flex items-center gap-2 rounded-lg bg-neutral-900 p-2 sm:gap-3 sm:p-3">
               <button
                 onClick={() => playAt(index)}
                 aria-label={active && isPlaying ? `Tạm dừng ${song.title}` : `Phát ${song.title}`}
@@ -66,13 +69,9 @@ export function SongList({ songs }: { songs: Song[] }) {
                 {active && isPlaying ? <Pause size={18} /> : <Play size={18} className="ml-0.5" />}
               </button>
 
-              {song.coverUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={song.coverUrl} alt="" className="h-12 w-12 shrink-0 rounded object-cover" />
-              ) : (
-                <div className="h-12 w-12 shrink-0 rounded bg-neutral-800" />
-              )}
+              <CoverImage src={song.coverUrl} sizes="48px" className="h-10 w-10 shrink-0 rounded sm:h-12 sm:w-12" />
 
+              {/* min-w-0 để truncate hoạt động trong flex */}
               <div className="min-w-0 flex-1">
                 <p className={`truncate font-semibold ${active ? 'text-green-400' : ''}`}>{song.title}</p>
                 <p className="truncate text-sm text-neutral-400">
@@ -90,12 +89,15 @@ export function SongList({ songs }: { songs: Song[] }) {
                 </p>
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2 sm:gap-3">
                 <LikeButton songId={song.id} />
                 <AddToPlaylist song={song} />
-                <QueueButtons song={song} />
+                {/* Điện thoại chật: nút hàng đợi và thời lượng chỉ hiện từ 640px */}
+                <div className="hidden items-center gap-3 sm:flex">
+                  <QueueButtons song={song} />
+                </div>
               </div>
-              <span className="w-10 text-right text-sm text-neutral-500">
+              <span className="hidden w-10 text-right text-sm text-neutral-500 sm:block">
                 {formatDuration(song.duration)}
               </span>
             </li>

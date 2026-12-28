@@ -10,6 +10,7 @@ import { ApiError, api } from '@/lib/api';
 import { qk } from '@/lib/query-keys';
 import { useAuthStore } from '@/stores/auth';
 import type { PlaylistDetail } from '@/types/music';
+import { PageShell } from '@/components/ui/page-shell';
 
 export default function PlaylistPage() {
   const { id } = useParams<{ id: string }>();
@@ -58,8 +59,9 @@ export default function PlaylistPage() {
   }
 
   return (
-    <main className="min-h-screen bg-neutral-950 p-8 text-white">
-      <div className="mx-auto max-w-3xl">{body}</div>
-    </main>
+    // <main className="min-h-screen bg-neutral-950 p-8 text-white">
+    //   <div className="mx-auto max-w-3xl">{body}</div>
+    // </main>
+    <PageShell>{body}</PageShell>
   );
 }

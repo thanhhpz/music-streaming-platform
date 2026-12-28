@@ -29,6 +29,7 @@ import { toast } from '@/stores/toast';
 import { useSongPlayback } from '@/hooks/use-song-playback';
 import { LikeButton } from '@/components/like-button';
 import type { PlaylistDetail, Song } from '@/types/music';
+import { CoverImage } from '../cover-image';
 
 function Row({
   song,
@@ -57,9 +58,8 @@ function Row({
     <li
       ref={setNodeRef}
       style={style}
-      className={`flex items-center gap-3 rounded-lg p-3 ${
-        isDragging ? 'relative z-10 bg-neutral-700 shadow-lg' : 'bg-neutral-900'
-      }`}
+      className={`flex items-center gap-3 rounded-lg p-3 ${isDragging ? 'relative z-10 bg-neutral-700 shadow-lg' : 'bg-neutral-900'
+        }`}
     >
       <button
         {...attributes}
@@ -80,8 +80,7 @@ function Row({
 
       {song.coverUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={song.coverUrl} alt="" className="h-12 w-12 shrink-0 rounded object-cover" />
-      ) : (
+        <CoverImage src={song.coverUrl} sizes="48px" className="h-12 w-12 shrink-0 rounded" />) : (
         <div className="h-12 w-12 shrink-0 rounded bg-neutral-800" />
       )}
 

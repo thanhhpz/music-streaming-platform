@@ -12,6 +12,8 @@ import { api } from '@/lib/api';
 import { debounce } from '@/lib/debounce';
 import { qk } from '@/lib/query-keys';
 import type { SearchResponse } from '@/types/music';
+import { EmptyState, ErrorState } from '../ui/states';
+import { SongListSkeleton } from '../ui/skeleton';
 
 const TABS = [
   { id: 'all', label: 'Tất cả' },
@@ -60,7 +62,7 @@ export function SearchView() {
     return `/search?${sp.toString()}`;
   }
 
-  const { data, isFetching, error } = useQuery({
+  const { data, isFetching, error,refetch } = useQuery({
     queryKey: qk.search(q, tab, page),
     queryFn: () => {
       const sp = new URLSearchParams({ q, type: tab });
@@ -108,9 +110,8 @@ export function SearchView() {
               replace
               scroll={false}
               aria-current={tab === t.id ? 'page' : undefined}
-              className={`rounded-full px-4 py-1.5 text-sm ${
-                tab === t.id ? 'bg-green-500 font-semibold text-black' : 'bg-neutral-800 hover:bg-neutral-700'
-              }`}
+              className={`rounded-full px-4 py-1.5 text-sm ${tab === t.id ? 'bg-green-500 font-semibold text-black' : 'bg-neutral-800 hover:bg-neutral-700'
+                }`}
             >
               {t.label}
             </Link>
@@ -118,13 +119,15 @@ export function SearchView() {
         </nav>
       )}
 
-      {!q && <p className="text-neutral-500">Nhập từ khóa để tìm. Gõ không dấu cũng được.</p>}
-      {error && <p className="text-red-400">{error.message}</p>}
-      {q && isFetching && <p className="mb-4 text-sm text-neutral-500">Đang tìm...</p>}
+      {!q && <EmptyState title="Tìm kiếm" hint="Nhập từ khóa để tìm. Gõ không dấu cũng được." />}
+      {error && <ErrorState message={error.message} onRetry={() => refetch()} />}
+      {q && isFetching && !data && <SongListSkeleton rows={4} />}
+      {q && data && isFetching && <p className="mb-4 text-sm text-neutral-500">Đang cập nhật...</p>}
       {q && data && !isFetching && !hasAny && (
-        <p className="text-neutral-400">
-          Không tìm thấy kết quả cho &ldquo;{q}&rdquo;. Thử từ khóa ngắn hơn hoặc kiểm tra chính tả.
-        </p>
+        <EmptyState
+          title={`Không tìm thấy kết quả cho “${q}”`}
+          hint="Thử từ khóa ngắn hơn hoặc kiểm tra chính tả."
+        />
       )}
 
       {artists && artists.data.length > 0 && (

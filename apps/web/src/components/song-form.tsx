@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import type { Album, Artist, Genre, Paginated, Song } from '@/types/music';
+import { CoverImage } from './cover-image';
 
 const MAX_AUDIO = 20 * 1024 * 1024;
 const MAX_IMAGE = 5 * 1024 * 1024;
@@ -184,10 +185,7 @@ export function SongForm({ song }: { song?: Song }) {
           onChange={(e) => setCover(e.target.files?.[0] ?? null)}
           className="block w-full text-sm"
         />
-        {isEdit && song?.coverUrl && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={song.coverUrl} alt="" className="mt-2 h-24 w-24 rounded object-cover" />
-        )}
+        {isEdit && song?.coverUrl && <CoverImage src={song.coverUrl} sizes="96px" className="mt-2 h-24 w-24 rounded" />}
       </div>
 
       <div>
