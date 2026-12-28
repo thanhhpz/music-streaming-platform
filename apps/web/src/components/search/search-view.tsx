@@ -62,7 +62,7 @@ export function SearchView() {
     return `/search?${sp.toString()}`;
   }
 
-  const { data, isFetching, error,refetch } = useQuery({
+  const { data, isFetching, error, refetch } = useQuery({
     queryKey: qk.search(q, tab, page),
     queryFn: () => {
       const sp = new URLSearchParams({ q, type: tab });
